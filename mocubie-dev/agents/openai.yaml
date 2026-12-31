@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mocubie Package Development"
+  short_description: "Create, debug, and verify Mocubie app packages"
+  default_prompt: "Use $mocubie-dev to build a Mocubie package from my script and test its ZIP in a disposable library."

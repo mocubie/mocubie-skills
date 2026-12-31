@@ -1,0 +1,25 @@
+manifest: 1
+hostApi: "^0.1.0"
+id: $package_id
+name: $name
+version: "0.1.0"
+runtime: { type: $runtime, version: "$version" }
+defaultLocale: en
+locales:
+  en: locales/en.yaml
+docs:
+  - { id: guide, locale: en, title: "User guide", path: guide.md }
+apps:
+  $app_id:
+    name: "Clean lines"
+    description: "Trim each line of text and optionally remove empty lines."
+    entry: $entry
+    help: { doc: guide, anchor: clean }
+    inputs:
+      text: { type: string, label: "Source text", control: multiline, required: true, minLength: 1 }
+    params:
+      discardBlank: { type: boolean, label: "Remove empty lines", default: true }
+    outputs:
+      result: { type: string, label: "Cleaned text" }
+    summary:
+      keptLines: { label: "Lines kept" }

@@ -1,0 +1,4 @@
+{
+  "inputs": { "text": "  First \r\n  \r\n  Second  " },
+  "params": { "discardBlank": true }
+}
