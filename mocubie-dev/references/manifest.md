@@ -75,6 +75,35 @@ precision:
 
 Every static option has a unique `id` and a unique typed `value`. Omitting `label` displays the value as text. A conditional field is absent while inactive. Omit it from CLI requests and guard access in code. Conditions support `all`, `any`, `not` and field predicates such as `equals`, `in`, `exists`, `kind` and `anyExtension`. Avoid dependency cycles.
 
+### Searchable dropdowns and autocomplete
+
+Check for `autocomplete` in the `capabilities` list from `mocubie info --json` before using these attributes. Place them beside `options` on the field.
+
+- For ordinary dropdowns, search appears by default for multiple selections and for single selections with more than six choices. Set `searchable: true` or `false` to override this. Omit `searchable` with `radio` or `autocomplete`.
+- Use `control: autocomplete` for a single `string` with options. The desktop filters the loaded suggestions by label or value. Selecting a suggestion submits the `value`. Pass that same value in CLI requests.
+- Only autocomplete fields accept `allowCustom`. It defaults to `false`. Set it to `true` to accept unlisted strings, even with no suggestions. Keep length and pattern checks. Do not combine custom values with `hideIfSingle: true`.
+
+For example, declare these fields under `params` to suggest model IDs for the selected service.
+
+```yaml
+service:
+  type: string
+  searchable: true
+  default: local
+  options:
+    - { id: local, value: local, label: Local }
+    - { id: hosted, value: hosted, label: Hosted }
+model:
+  type: string
+  control: autocomplete
+  allowCustom: true
+  required: true
+  minLength: 1
+  options: { provider: src/list_models.py, dependsOn: [params.service] }
+```
+
+The provider receives `params.service`. Typing in `model` filters results locally. For custom values, submission skips the provider unless `autoSelect: first` must supply a missing value. Use `mocubie options` to test the provider explicitly. Use static options (inline or from `source`) in `settings.fields`.
+
 ## Dynamic fields and validation
 
 ```yaml

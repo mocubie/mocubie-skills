@@ -40,7 +40,8 @@ mocubie run $app --dev $src --request $case --jsonl
 - `--managed` prepares private dependencies. Use `dev DIR --update --json` after changing dependency declarations and `--rebuild` to replace a damaged managed environment. For a trusted checkout, `dev DIR --local --json` uses local dependencies. Return to managed mode before release checks.
 - `--dry-run` skips the main entry but **can execute providers and validators**. It requires prepared dependencies. Do not combine it with `--prepare` or `--jsonl`. For an authorized first run, `run ... --prepare` can prepare missing groups.
 - A request is a UTF-8 JSON object such as `{"inputs":{"text":"A"},"params":{"discardBlank":true}}`. Use `--request -` for stdin. Avoid mixing a request with individual field arguments. Pass absolute paths for fixtures. CLI relative paths use the caller's working directory.
-- For a field with dynamic options, call `mocubie options $app FIELD --dev $src --request $case --json` using the actual field ID and relevant dependencies. Check that inactive fields disappear and stale options are rejected.
+- For a field with dynamic options, call `mocubie options $app FIELD --dev $src --request $case --json` using the actual field ID and relevant dependencies. Check that inactive fields disappear and restricted choices reject stale values.
+- For [autocomplete](manifest.md#searchable-dropdowns-and-autocomplete), test a listed value and an unlisted string. With `allowCustom: true`, also test an empty suggestion list and a string violating a declared constraint.
 - With a desktop build, `mocubie open $app --dev $src --request $case` opens a prefilled form. Inspect input validation, ordering, localization, field help, results and cancellation when relevant.
 
 ## Diagnose failures
