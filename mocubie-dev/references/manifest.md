@@ -122,7 +122,7 @@ Declare `usesSettings: [apiKey]` only on entries that need the key. Secrets are 
 
 ## Localization and help
 
-Set `defaultLocale: en` and register each resource under `locales`, e.g. `{en: locales/en.yaml, en-GB: locales/en-GB.yaml}`. Keep default display strings in the declarations. The default locale file holds only `messages` for scripts. Translate the same logical paths even if the declarations are split across files. For external programs, translate only a declared `programs.<id>.label`. Keep executable IDs and lookup settings unchanged. Omit translations for names shared across languages.
+Set `defaultLocale: en` and register one entry file per language under `locales`, e.g. `{en: locales/en.yaml, en-GB: locales/en-GB.yaml}`. Keep default display strings in the declarations. The default locale file holds only `messages` for scripts. Omit that file when there are no script messages. Translate the same logical paths even if the declarations are split across files. For external programs, translate only a declared `programs.<id>.label`. Keep executable IDs and lookup settings unchanged. Omit translations for names shared across languages.
 
 ```yaml
 programs:
@@ -138,6 +138,34 @@ messages:
 ```
 
 Include `messages: {counted: "{count} items"}` in the default file for that example. Map option IDs directly to translated strings and filter IDs to `{name: "..."}`. Neither a numeric value nor an array index identifies a translated option. Keep placeholder names identical across languages. Call `ctx.t("counted", count=n)` in Python or `ctx.t("counted", {count: n})` in Node.js. Interpolation accepts strings and finite numbers. Double literal braces.
+
+### Split language files
+
+Check `mocubie schema locale` on the target host. Older hosts can share the same Manifest and Host API versions but require inline translations. Keep the `locales` paths in `manifest.yaml` unchanged. On a host supporting `source`, the example above can use this `locales/en-GB.yaml`.
+
+```yaml
+programs:
+  probe: { label: Media analyser }
+apps:
+  inspect: { source: locales/en-GB/apps/inspect.yaml }
+messages:
+  - { source: locales/en-GB/messages/inspect.yaml }
+```
+
+Move the body of `apps.inspect` to `locales/en-GB/apps/inspect.yaml`. Start directly with the translated attributes.
+
+```yaml
+name: "Analyse file"
+params:
+  precision:
+    options: { whole: "Whole number", cents: "Two decimal places" }
+```
+
+- Split each `apps.<id>` independently. Other apps can stay inline. The whole `settings` or `definitions` section can also use a single reference, e.g. `settings: {source: locales/en-GB/settings.yaml}`. Resolve every path from the package root. A reference contains only `source` and cannot forward to another reference.
+- In any language, including the default, use either an inline `messages` map or a nonempty list of references. Each file contains a flat map, so `locales/en-GB/messages/inspect.yaml` contains only `counted: "{count} records"` in this example. Keep IDs unique across files in one language. A map such as `messages: {source: Text}` defines the literal message ID `source`.
+- Preserve `ctx.t` calls, placeholders and fallback behavior. Run `mocubie validate DIR --strict --json` and check that `mocubie pack DIR --preview --json` includes every referenced file.
+
+### Markdown help
 
 Declare Markdown help once per language under the same document ID.
 
